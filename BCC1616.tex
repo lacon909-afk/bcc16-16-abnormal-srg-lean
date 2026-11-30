@@ -1,0 +1,102 @@
+\documentclass[a4paper,11pt,fontset=fandol,scheme=plain]{ctexart}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={BCC16.16：一个异常强正则图的 Lean 证书}}
+\setlength{\parskip}{0.24em}
+\linespread{1.14}
+\renewcommand{\refname}{参考文献}
+\renewcommand{\tablename}{表}
+
+\begin{document}
+\begin{center}
+{\LARGE\bfseries BCC16.16 的一个异常强正则图\\[0.45em]}
+{\large 基于 36 点图的 Lean 证书}
+\end{center}
+
+\noindent\textbf{摘要}\quad
+Peter J. Cameron 和 Paul H. Fisher 在第十六届英国组合数学会议上问，是否存在异常强正则图。本文从 McKay 与 Spence 的图目录中提取一个参数为 $(36,15,6,6)$ 的实例，其顶点 $13,26,18$ 构成所需见证。图与补图均连通。配套 Lean 代码在 Mathlib 中验证参数、连通性与见证。
+
+\section{原问题}
+
+记 $N(u)$ 为简单无向图顶点 $u$ 的邻点集合。一个强正则图的参数 $(v,k,\lambda,\mu)$ 分别表示顶点数、每个顶点的度、每对相邻顶点的公共邻点数，以及每对不同且不相邻顶点的公共邻点数。BCC16.16（DM329）问，是否存在这样的强正则图，其中有三个互异的顶点 $x,y,z$ 满足
+\[
+x\not\sim y,\qquad x\not\sim z,\qquad y\sim z,\qquad
+N(x)\cap N(y)=N(x)\cap N(z).
+\]
+会议于 1997 年举行，题组于 1999 年刊出。原题附注给出必要条件 $\lambda\ge\mu$，因为两项交集若相等，共同得到的 $\mu$ 个顶点也全部属于 $N(y)\cap N(z)$。\cite{bcc16,list}
+
+\section{图与见证}
+
+图 $G$ 取自 McKay 的 \texttt{sr361566.g6.gz} 公开目录。解压后从 $1$ 起编号，取第 1781 行。目录的分类来源为 McKay 与 Spence 的论文。\cite{mckayspence,catalog}
+按 graph6 的顶点顺序取 $V=\{0,1,\dots,35\}$，令 $a_i$ 表示顶点 $i$ 的邻接位掩码。当且仅当 $a_i$ 从最低位编号为 $j$ 的二进制位等于 $1$ 时，有 $i\sim j$。完整数据见表~\ref{tab:masks}。
+
+\begin{table}[h!]
+\centering
+\caption{按顶点编号排列的十进制邻接位掩码}
+\label{tab:masks}
+\small
+\begin{tabular}{r r @ {\qquad} r r @ {\qquad} r r}
+\toprule
+$i$ & $a_i$ & $i$ & $a_i$ & $i$ & $a_i$ \\
+\midrule
+ 0 & 65534       & 12 & 66605877045 & 24 & 40281156356 \\
+ 1 & 16711933    & 13 & 27264551877 & 25 & 61277361420 \\
+ 2 & 121453827   & 14 & 6148984233  & 26 & 11185474572 \\
+ 3 & 25883298371 & 15 & 37402709593 & 27 & 23963527568 \\
+ 4 & 37720856195 & 16 & 24185281038 & 28 & 11478672224 \\
+ 5 & 48060715459 & 17 & 2051883802  & 29 & 40014695520 \\
+ 6 & 30875886635 & 18 & 43957557302 & 30 & 43546994320 \\
+ 7 & 54906087475 & 19 & 21242258630 & 31 & 21955712656 \\
+ 8 & 4754403877  & 20 & 14189601878 & 32 & 20028937568 \\
+ 9 & 12105003289 & 21 & 36906238374 & 33 & 52992160360 \\
+10 & 8155353173  & 22 & 56022434138 & 34 & 49564694728 \\
+11 & 52294967437 & 23 & 16193241770 & 35 & 27437340848 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+
+定义 $S(a)=\{j\in V:\lfloor a/2^j\rfloor\equiv 1\pmod 2\}$。
+检查表中各数可得 $i\notin S(a_i)$，$j\in S(a_i)$ 当且仅当 $i\in S(a_j)$，且
+\[
+|S(a_i)|=15\quad(i\in V),\qquad
+|S(a_i)\cap S(a_j)|=6\quad(i,j\in V,\ i\ne j).
+\]
+因此 $G$ 是参数为 $(36,15,6,6)$ 的简单强正则图。取 $(x,y,z)=(13,26,18)$，第 $13$ 行的第 $26$ 位和第 $18$ 位均为 $0$，第 $26$ 行的第 $18$ 位为 $1$。两个交集的位掩码均为 $8993638404$，对应于
+\[
+N(13)\cap N(26)=N(13)\cap N(18)=\{2,11,20,27,28,33\}.
+\]
+这给出原问题所要求的实例。
+
+每对不同顶点在 $G$ 中有 $6$ 个公共邻点，因此 $G$ 连通。对互异的 $i,j$，记 $e=1$ 当 $i\sim j$，否则 $e=0$。在 $V\setminus\{i,j\}$ 中，至少同 $i,j$ 之一相邻的顶点共有 $15+15-6-2e=24-2e$ 个。因此补图中二者有 $10+2e$ 个公共邻点，补图也连通。
+
+如果定义允许不连通的强正则图，两个等阶团的不交并已满足三点条件。本例同时满足图和补图均连通的条件。
+
+\section{Lean 验证}
+
+配套文件在 \texttt{Fin 36} 上用 \texttt{Nat.testBit} 定义邻接关系。Lean 检查关系对称且无自环，从而构造 Mathlib 的 \texttt{SimpleGraph}。它验证每个顶点度为 $15$，且每个互异顶点对的公共邻点集合基数为 $6$。它另行验证从顶点 $0$ 可在两步内到达任一其他顶点，分别推出图与补图连通。见证的两个公共邻点集合逐个顶点检验成员等价。存在性定理 \texttt{BCC1616Independent.answer} 将这些结论一并给出。
+
+计算部分使用 \texttt{decide +kernel}。在 Lean 和 Mathlib 4.21.0 下，\texttt{\#print axioms} 对主定理仅报告 \texttt{propext}、\texttt{Classical.choice} 和 \texttt{Quot.sound}。证书中的 36 个位掩码已经给出完整输入，编译验证时不用读取图目录。
+
+\section{与已有资料的关系}
+
+这个图已经收录在 36 点强正则图目录中。本文的计算检验的是目录实例对 BCC16.16 的异常性。OpenCitations 索引的两篇后续论文分别讨论同卷其他问题，图目录及其分类论文也未标注这项见证。检索范围和仍有访问限制的来源列于配套 README。
+
+\begin{thebibliography}{9}
+\small
+\bibitem{bcc16} P.~J.~Cameron（编）.
+\emph{Research problems}. Discrete Mathematics, 197--198 (1999), 799--812.
+\href{https://doi.org/10.1016/S0012-365X(99)90151-6}{DOI: 10.1016/S0012-365X(99)90151-6}.
+\bibitem{list} P.~J.~Cameron. \emph{BCC Problem List}. 2001 年 8 月 8 日版，第 36 页。
+\href{https://maths.qmul.ac.uk/~pjc/bcc/allprobs.pdf#page=36}{会议题目汇编}。
+\bibitem{mckayspence} B.~D.~McKay and E.~Spence.
+\emph{Classification of regular two-graphs on 36 and 38 vertices}.
+Australasian Journal of Combinatorics, 24 (2001), 293--300.
+\href{https://users.cecs.anu.edu.au/~bdm/papers/spence_bdm2.pdf}{论文全文}。
+\bibitem{catalog} B.~D.~McKay. \emph{Combinatorial Data: Graphs}.
+\href{https://users.cecs.anu.edu.au/~bdm/data/graphs.html}{目录索引}与
+\href{https://users.cecs.anu.edu.au/~bdm/data/sr361566.g6.gz}{\texttt{sr361566.g6.gz}}。
+\end{thebibliography}
+\end{document}
